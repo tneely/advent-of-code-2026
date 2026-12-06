@@ -4,7 +4,7 @@ type Solver = fn(&str) -> Result<String>;
 
 pub(super) struct Sample {
     pub(super) input: &'static str,
-    pub(super) expected: &'static str,
+    pub(super) expected: fn() -> String,
 }
 
 pub(super) struct Solution {
@@ -36,6 +36,20 @@ impl Parts {
             Part::Two => &self.two,
         }
     }
+}
+
+macro_rules! solution {
+    ($solve:path $(, $input:expr => $expected:expr)* $(,)?) => {
+        $crate::days::Solution {
+            solve: Some(|input| $solve(input).map(|answer| ToString::to_string(&answer))),
+            samples: &[
+                $($crate::days::Sample {
+                    input: $input,
+                    expected: || ToString::to_string(&$expected),
+                }),*
+            ],
+        }
+    };
 }
 
 macro_rules! days {

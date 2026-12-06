@@ -69,11 +69,13 @@ impl Site {
 
         let directory = self.day_dir(day);
         let accepted = self.accepted_path(day, part);
-        let previous = match read(&accepted)? {
-            Some(answer) => Some(answer),
-            None => self.saved_answer(day, part)?,
-        };
-        if let Some(previous) = previous {
+        if let Some(previous) = read(&accepted)? {
+            return verify_answer(&previous, answer);
+        }
+        if let Some(html) = read(&directory.join("puzzle.html"))?
+            && let Some(previous) = saved_answer(&html, part)
+        {
+            write(&accepted, &previous)?;
             return verify_answer(&previous, answer);
         }
 
@@ -118,8 +120,8 @@ impl Site {
             }
             Reply::WrongLevel => {
                 write(&cooldown, "0")?;
-                self.puzzle(day, true)?;
-                let previous = self.saved_answer(day, part)?;
+                self.fetch_puzzle(&client, day)?;
+                let previous = read(&accepted)?;
                 let previous = previous.ok_or("AoC says this part is locked or already solved")?;
                 verify_answer(&previous, answer)
             }
@@ -135,42 +137,40 @@ impl Site {
     }
 
     fn puzzle(&self, day: Day, refresh: bool) -> Result<String> {
-        let directory = self.day_dir(day);
-        let source = directory.join("puzzle.html");
-        let accepted = self.accepted_path(day, Part::One).try_exists()?;
-        let stale = !refresh && accepted && self.saved_answer(day, Part::One)?.is_none();
-        let cached = if refresh || stale {
-            None
-        } else {
-            read(&source)?
-        };
-        let render = |html: &str| prompt(html).map_err(|error| format!("day {day}: {error}"));
-        let text = match cached {
-            Some(html) => render(&html)?,
-            None => {
-                let client = Client::from_env()?;
-                let html = self.request(&client, day, Request::Puzzle)?;
-                let text = render(&html)?;
-                fs::create_dir_all(&directory)?;
-                write(&source, &html)?;
-                text
+        if !refresh {
+            let directory = self.day_dir(day);
+            let solved = self.accepted_path(day, Part::One).try_exists()?;
+            let current = |text: &str| !solved || text.contains("\n--- Part Two ---\n");
+            if let Some(text) = read(&directory.join("puzzle.txt"))? {
+                if current(&text) {
+                    return Ok(text);
+                }
+            } else if let Some(html) = read(&directory.join("puzzle.html"))?
+                && (!solved || saved_answer(&html, Part::One).is_some())
+            {
+                return self.cache_puzzle(day, &html);
             }
-        };
-        let path = directory.join("puzzle.txt");
-        if read(&path)?.as_deref() != Some(text.as_str()) {
-            write(&path, &text)?;
         }
-        Ok(text)
+        let client = Client::from_env()?;
+        self.fetch_puzzle(&client, day)
     }
 
-    fn saved_answer(&self, day: Day, part: Part) -> Result<Option<String>> {
-        let path = self.day_dir(day).join("puzzle.html");
-        let puzzle = read(&path)?.unwrap_or_default();
-        let code = puzzle
-            .split("<p>Your puzzle answer was <code>")
-            .nth(part as usize);
-        let answer = code.and_then(|rest| rest.split_once("</code>"));
-        Ok(answer.map(|(text, _)| decode_entities(text).into_owned()))
+    fn fetch_puzzle(&self, client: &Client, day: Day) -> Result<String> {
+        let html = self.request(client, day, Request::Puzzle)?;
+        self.cache_puzzle(day, &html)
+    }
+
+    fn cache_puzzle(&self, day: Day, html: &str) -> Result<String> {
+        let text = prompt(html).map_err(|error| format!("day {day}: {error}"))?;
+        let directory = self.day_dir(day);
+        fs::create_dir_all(&directory)?;
+        for part in Part::ALL {
+            if let Some(answer) = saved_answer(html, part) {
+                write(&self.accepted_path(day, part), &answer)?;
+            }
+        }
+        write(&directory.join("puzzle.txt"), &text)?;
+        Ok(text)
     }
 
     fn request(&self, client: &Client, day: Day, request: Request<'_>) -> Result<String> {
@@ -186,6 +186,14 @@ impl Site {
         fs::write(marker, "")?;
         client.send(day, request)
     }
+}
+
+fn saved_answer(html: &str, part: Part) -> Option<String> {
+    let code = html
+        .split("<p>Your puzzle answer was <code>")
+        .nth(part as usize)?;
+    let (answer, _) = code.split_once("</code>")?;
+    Some(decode_entities(answer).into_owned())
 }
 
 fn read(path: &Path) -> io::Result<Option<String>> {

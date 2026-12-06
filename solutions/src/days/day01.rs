@@ -1,7 +1,8 @@
 use std::collections::HashMap;
 
 use aoc_helper::{Result, parse};
-use super::{Parts, Sample, Solution};
+
+use super::Parts;
 
 const SAMPLE_INPUT: &str = "\
 57
@@ -28,23 +29,11 @@ const SAMPLE_INPUT: &str = "\
 ";
 
 pub(super) const PARTS: Parts = Parts {
-    one: Solution {
-        solve: Some(part_one),
-        samples: &[Sample {
-            input: SAMPLE_INPUT,
-            expected: "186276",
-        }],
-    },
-    two: Solution {
-        solve: Some(part_two),
-        samples: &[Sample {
-            input: SAMPLE_INPUT,
-            expected: "193050",
-        }],
-    },
+    one: solution!(part_one, SAMPLE_INPUT => 186276),
+    two: solution!(part_two, SAMPLE_INPUT => 193050),
 };
 
-fn part_one(input: &str) -> Result<String> {
+fn part_one(input: &str) -> Result<u32> {
     let values = parse::lines::<u32>(input)?;
     let mut counts: HashMap<u32, u32> = HashMap::new();
     for value in values {
@@ -54,10 +43,10 @@ fn part_one(input: &str) -> Result<String> {
     counts.sort_by_key(|e| e.1);
     let freq = counts.last_chunk::<3>().ok_or("not enough values")?;
 
-    Ok(freq.iter().fold(1, |acc, e| acc * e.0 ).to_string())
+    Ok(freq.iter().fold(1, |acc, e| acc * e.0))
 }
 
-fn part_two(input: &str) -> Result<String> {
+fn part_two(input: &str) -> Result<u32> {
     let values = parse::lines::<u32>(input)?;
     let mut counts: HashMap<u32, u32> = HashMap::new();
     for value in values {
@@ -67,5 +56,5 @@ fn part_two(input: &str) -> Result<String> {
     counts.sort_by_key(|e| e.1);
     let freq = counts.first_chunk::<3>().ok_or("not enough values")?;
 
-    Ok(freq.iter().fold(1, |acc, e| acc * e.0 ).to_string())
+    Ok(freq.iter().fold(1, |acc, e| acc * e.0))
 }

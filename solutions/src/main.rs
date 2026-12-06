@@ -73,8 +73,8 @@ fn check(day: Day, part: Option<Part>, local: bool) -> Result<()> {
         for (index, sample) in samples.iter().enumerate() {
             let label = format!("Day {day} part {part} sample {}", index + 1);
             let actual = solve(sample.input).map_err(|error| format!("{label}: {error}"))?;
-            if actual.trim() != sample.expected {
-                let expected = sample.expected;
+            let expected = (sample.expected)();
+            if actual.trim() != expected {
                 return Err(format!("{label}: expected {expected:?}, got {actual:?}").into());
             }
             println!("{label}: passed");
