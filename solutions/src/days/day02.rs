@@ -22,11 +22,7 @@ fn part_one(input: &str) -> Result<i32> {
         };
 
         let diff: i32 = next - current;
-        let step = if diff.is_positive() {
-            diff
-        } else {
-            diff + 6
-        };
+        let step = if diff.is_positive() { diff } else { diff + 6 };
 
         dist + step
     });
@@ -59,11 +55,7 @@ fn part_two(input: &str) -> Result<i32> {
         }
 
         let diff = current as i32 - prev;
-        let step = if diff.is_positive() {
-            diff
-        } else {
-            diff + 6
-        };
+        let step = if diff.is_positive() { diff } else { diff + 6 };
 
         distance += step + repeats * 6;
         prev = current as i32;

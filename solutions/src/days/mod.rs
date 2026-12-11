@@ -52,9 +52,21 @@ macro_rules! solution {
     };
 }
 
+mod day01;
+mod day02;
+mod day03;
+mod day04;
+mod day05;
+mod day06;
+mod day07;
+mod day08;
+mod day09;
+mod day10;
+mod day11;
+mod day12;
+
 macro_rules! days {
     ($($module:ident),+ $(,)?) => {
-        $(mod $module;)+
         static DAYS: [Parts; Day::COUNT] = [$($module::PARTS),+];
     };
 }

@@ -22,7 +22,9 @@ fn part_one(input: &str) -> Result<u32> {
     let rows = parse::lines::<String>(input)?;
 
     let is_tree = |coords: Coord| {
-        rows.get(coords.1).and_then(|row| row.chars().nth(coords.0)).is_some_and(|c| c == TREE)
+        rows.get(coords.1)
+            .and_then(|row| row.chars().nth(coords.0))
+            .is_some_and(|c| c == TREE)
     };
 
     let scan = |ul: Coord, ur: Coord, ll: Coord, lr: Coord| {
@@ -40,7 +42,7 @@ fn part_one(input: &str) -> Result<u32> {
 
         squares
     };
-    
+
     let mut squares = 0;
     for square in 1..=rows.len() {
         squares += scan((0, 0), (square, 0), (0, square), (square, square));
@@ -50,10 +52,12 @@ fn part_one(input: &str) -> Result<u32> {
 }
 
 fn part_two(input: &str) -> Result<u32> {
-        let rows = parse::lines::<String>(input)?;
+    let rows = parse::lines::<String>(input)?;
 
     let is_tree = |coords: Coord| {
-        rows.get(coords.1).and_then(|row| row.chars().nth(coords.0)).is_some_and(|c| c == TREE)
+        rows.get(coords.1)
+            .and_then(|row| row.chars().nth(coords.0))
+            .is_some_and(|c| c == TREE)
     };
 
     let scan = |ul: Coord, ur: Coord, ll: Coord, lr: Coord| {
@@ -71,16 +75,11 @@ fn part_two(input: &str) -> Result<u32> {
 
         squares
     };
-    
+
     let mut squares = 0;
     for dx in 1..rows.len() {
         for dy in 0..rows.len() - dx {
-            squares += scan(
-                (dy, 0),
-                (dx + dy, dy),
-                (0, dx),
-                (dx, dx + dy),
-            );
+            squares += scan((dy, 0), (dx + dy, dy), (0, dx), (dx, dx + dy));
         }
     }
 
