@@ -12,24 +12,12 @@ pub(super) struct Solution {
     pub(super) samples: &'static [Sample],
 }
 
-impl Solution {
-    const EMPTY: Self = Self {
-        solve: None,
-        samples: &[],
-    };
-}
-
 pub(super) struct Parts {
     one: Solution,
     two: Solution,
 }
 
 impl Parts {
-    const EMPTY: Self = Self {
-        one: Solution::EMPTY,
-        two: Solution::EMPTY,
-    };
-
     pub(super) fn get(&self, part: Part) -> &Solution {
         match part {
             Part::One => &self.one,
